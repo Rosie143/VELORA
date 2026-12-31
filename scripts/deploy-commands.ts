@@ -8,7 +8,9 @@ const body = commands.map((command) => command.data.toJSON());
 
 try {
   if (env.DISCORD_GUILD_ID) {
-    await rest.put(Routes.applicationGuildCommands(env.DISCORD_CLIENT_ID, env.DISCORD_GUILD_ID), { body });
+    await rest.put(Routes.applicationGuildCommands(env.DISCORD_CLIENT_ID, env.DISCORD_GUILD_ID), {
+      body
+    });
     logger.info({ count: body.length, guildId: env.DISCORD_GUILD_ID }, "Guild commands registered");
   } else {
     await rest.put(Routes.applicationCommands(env.DISCORD_CLIENT_ID), { body });
