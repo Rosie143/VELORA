@@ -15,7 +15,8 @@
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
     "lint": "eslint .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "deploy:commands": "tsx scripts/deploy-commands.ts"
   },
   "dependencies": {
     "discord.js": "^14.25.1",
