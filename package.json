@@ -22,7 +22,8 @@
     "discord.js": "^14.25.1",
     "dotenv": "^16.6.1",
     "pino": "^9.14.0",
-    "zod": "^4.1.12"
+    "zod": "^4.1.12",
+    "shoukaku": "^4.3.0"
   },
   "devDependencies": {
     "@types/node": "^22.19.1",
