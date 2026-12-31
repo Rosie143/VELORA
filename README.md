@@ -6,7 +6,7 @@ VELORA is an independent, premium Discord music bot project built around a clean
 
 ## Current status
 
-This repository contains the initial TypeScript and Discord.js foundation. The Discord slash-command foundation is in place with a first `/ping` health command. The Discord slash-command foundation is in place with a first `/ping` health command. A Shoukaku-based Lavalink v4 client adapter and initial music controls are implemented (`/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue`, `/filter`, `/loop`, `/shuffle`, `/volume`, `/seek`, `/nowplaying`). The now-playing card includes interactive pause, resume, skip, and stop buttons restricted to members in the bot's voice channel. A hosted Lavalink node is not configured yet.
+This repository contains the initial TypeScript and Discord.js foundation. The Discord slash-command foundation is in place with a first `/ping` health command. The Discord slash-command foundation is in place with a first `/ping` health command. A Shoukaku-based Lavalink v4 client adapter and initial music controls are implemented (`/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue`, `/filter`, `/loop`, `/shuffle`, `/volume`, `/seek`, `/nowplaying`, `/remove`, `/move`, `/clearqueue`). The now-playing card includes interactive pause, resume, skip, and stop buttons restricted to members in the bot's voice channel. A hosted Lavalink node is not configured yet.
 
 ## Requirements
 
