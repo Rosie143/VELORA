@@ -10,7 +10,7 @@ export function getQueue(guildId: string): GuildQueue | undefined {
 }
 
 export function createQueue(guildId: string, textChannelId: string, voiceChannelId: string): GuildQueue {
-  const queue: GuildQueue = { tracks: [], current: null, textChannelId, voiceChannelId, isAdvancing: false };
+  const queue: GuildQueue = { tracks: [], current: null, textChannelId, voiceChannelId, isAdvancing: false, loopMode: "off" };
   queues.set(guildId, queue);
   return queue;
 }
@@ -65,7 +65,12 @@ export function registerQueueEvents(shoukaku: Shoukaku, client: Client): void {
 
 export function attachPlayerEvents(player: Player, shoukaku: Shoukaku, client: Client): void {
   player.on("end", (event) => {
-    if (event.reason === "finished" || event.reason === "loadFailed" || event.reason === "stopped") {
+    if (event.reason === "finished") {
+      const queue = queues.get(player.guildId);
+      if (queue?.current && queue.loopMode === "track") queue.tracks.unshift(queue.current);
+      else if (queue?.current && queue.loopMode === "queue") queue.tracks.push(queue.current);
+      void playNext(player.guildId, shoukaku, client);
+    } else if (event.reason === "loadFailed" || event.reason === "stopped") {
       void playNext(player.guildId, shoukaku, client);
     }
   });
