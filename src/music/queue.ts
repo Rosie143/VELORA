@@ -1,0 +1,79 @@
+import type { Shoukaku, Player } from "shoukaku";
+import type { Client, TextChannel } from "discord.js";
+import type { GuildQueue, QueuedTrack } from "./types.js";
+import { logger } from "../utils/logger.js";
+
+const queues = new Map<string, GuildQueue>();
+
+export function getQueue(guildId: string): GuildQueue | undefined {
+  return queues.get(guildId);
+}
+
+export function createQueue(guildId: string, textChannelId: string, voiceChannelId: string): GuildQueue {
+  const queue: GuildQueue = { tracks: [], current: null, textChannelId, voiceChannelId, isAdvancing: false };
+  queues.set(guildId, queue);
+  return queue;
+}
+
+export function enqueue(queue: GuildQueue, track: QueuedTrack): void {
+  queue.tracks.push(track);
+}
+
+async function announce(client: Client, queue: GuildQueue, message: string): Promise<void> {
+  const channel = await client.channels.fetch(queue.textChannelId).catch(() => null);
+  if (channel?.isTextBased() && "send" in channel) {
+    await (channel as TextChannel).send(message).catch((error: unknown) => {
+      logger.warn({ err: error }, "Unable to send music status message");
+    });
+  }
+}
+
+export async function playNext(guildId: string, shoukaku: Shoukaku, client: Client): Promise<void> {
+  const queue = queues.get(guildId);
+  const player = shoukaku.players.get(guildId);
+  if (!queue || !player || queue.isAdvancing) return;
+  queue.isAdvancing = true;
+  try {
+    const next = queue.tracks.shift();
+    if (!next) {
+      queue.current = null;
+      await shoukaku.leaveVoiceChannel(guildId).catch(() => undefined);
+      queues.delete(guildId);
+      await announce(client, queue, "The queue has finished. Thanks for listening to VELORA. 🌹");
+      return;
+    }
+    queue.current = next;
+    await player.playTrack({ track: { encoded: next.encoded } });
+    await announce(client, queue, `▶️ Now playing **${next.title}**`);
+  } catch (error) {
+    logger.error({ err: error, guildId }, "Unable to start next queued track");
+    await announce(client, queue, "A track could not be started. Skipping to the next one.");
+    queue.isAdvancing = false;
+    await playNext(guildId, shoukaku, client);
+    return;
+  } finally {
+    const active = queues.get(guildId);
+    if (active) active.isAdvancing = false;
+  }
+}
+
+export function registerQueueEvents(shoukaku: Shoukaku, client: Client): void {
+  shoukaku.on("ready", (name) => logger.info({ node: name }, "Music node ready"));
+  for (const player of shoukaku.players.values()) attachPlayerEvents(player, shoukaku, client);
+  shoukaku.on("error", (name, error) => logger.error({ node: name, err: error }, "Lavalink error"));
+}
+
+export function attachPlayerEvents(player: Player, shoukaku: Shoukaku, client: Client): void {
+  player.on("end", (event) => {
+    if (event.reason === "finished" || event.reason === "loadFailed") {
+      void playNext(player.guildId, shoukaku, client);
+    }
+  });
+  player.on("exception", (event) => {
+    logger.error({ guildId: player.guildId, exception: event.exception }, "Track exception");
+  });
+  player.on("stuck", (event) => {
+    logger.warn({ guildId: player.guildId, thresholdMs: event.thresholdMs }, "Track stuck; advancing queue");
+    void playNext(player.guildId, shoukaku, client);
+  });
+}
