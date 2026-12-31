@@ -9,6 +9,9 @@ import { queueCommand } from "./queue.js";
 import { filterCommand } from "./filter.js";
 import { loopCommand } from "./loop.js";
 import { shuffleCommand } from "./shuffle.js";
+import { volumeCommand } from "./volume.js";
+import { seekCommand } from "./seek.js";
+import { nowPlayingCommand } from "./nowplaying.js";
 
-export const commands: VeloraCommand[] = [pingCommand, playCommand, pauseCommand, resumeCommand, skipCommand, stopCommand, queueCommand, filterCommand, loopCommand, shuffleCommand];
+export const commands: VeloraCommand[] = [pingCommand, playCommand, pauseCommand, resumeCommand, skipCommand, stopCommand, queueCommand, filterCommand, loopCommand, shuffleCommand, volumeCommand, seekCommand, nowPlayingCommand];
 export const commandMap = new Map(commands.map((command) => [command.data.name, command]));
