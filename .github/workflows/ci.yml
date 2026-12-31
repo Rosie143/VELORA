@@ -20,8 +20,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Pin npm to a stable v10 release
+        run: npm install --global npm@10.9.4
+      - name: Show toolchain versions
+        run: node --version && npm --version
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund --legacy-peer-deps
       - name: Typecheck
         run: npm run typecheck
       - name: Build
