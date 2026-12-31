@@ -1,0 +1,30 @@
+import { Client, Events, GatewayIntentBits } from "discord.js";
+import { env } from "./config/env.js";
+import { logger } from "./utils/logger.js";
+
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates]
+});
+
+client.once(Events.ClientReady, (readyClient) => {
+  logger.info(
+    { botUser: readyClient.user.tag, guildCount: readyClient.guilds.cache.size },
+    "VELORA connected to Discord"
+  );
+});
+
+client.on(Events.Error, (error) => {
+  logger.error({ err: error }, "Discord client error");
+});
+
+process.on("unhandledRejection", (reason) => {
+  logger.error({ err: reason }, "Unhandled promise rejection");
+});
+
+process.on("uncaughtException", (error) => {
+  logger.fatal({ err: error }, "Uncaught exception");
+  process.exit(1);
+});
+
+logger.info("Starting VELORA...");
+await client.login(env.DISCORD_TOKEN);
