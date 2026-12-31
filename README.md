@@ -6,7 +6,7 @@ VELORA is an independent, premium Discord music bot project built around a clean
 
 ## Current status
 
-This repository contains the initial TypeScript and Discord.js foundation. The Discord slash-command foundation is in place with a first `/ping` health command. Music playback, Lavalink connectivity, and persistent storage are not implemented yet.
+This repository contains the initial TypeScript and Discord.js foundation. The Discord slash-command foundation is in place with a first `/ping` health command. The Discord slash-command foundation is in place with a first `/ping` health command. A Shoukaku-based Lavalink v4 client adapter is implemented; music playback commands and a hosted Lavalink node are not configured yet.
 
 ## Requirements
 
@@ -30,7 +30,9 @@ This repository contains the initial TypeScript and Discord.js foundation. The D
 
 3. Set `DISCORD_TOKEN` in `.env`. The public `DISCORD_CLIENT_ID` is prefilled in `.env.example`. Never commit real credentials.
 
-4. Start the development process:
+4. Optional: configure `LAVALINK_HOST`, `LAVALINK_PORT`, `LAVALINK_PASSWORD`, and `LAVALINK_SECURE` when a Lavalink provider gives you node credentials. Keep the password in the host's secret settings or your private `.env`; never commit it. The bot can start without a Lavalink node while the music service is being prepared.
+
+5. Start the development process:
 
    ```bash
    npm run dev
@@ -39,6 +41,7 @@ This repository contains the initial TypeScript and Discord.js foundation. The D
 ## Scripts
 
 - `npm run dev`: run in watch mode
+- Lavalink connectivity: Shoukaku 4.3.x adapter with node reconnect/resume configuration
 - `npm run deploy:commands`: register VELORA slash commands with Discord (set `DISCORD_GUILD_ID` for fast guild-only testing)
 - `npm run typecheck`: check TypeScript types
 - `npm run build`: compile to `dist/`
@@ -60,7 +63,7 @@ This repository contains the initial TypeScript and Discord.js foundation. The D
 
 1. Foundation and CI
 2. Discord command and event architecture (initial `/ping` command added)
-3. Lavalink adapter and playback lifecycle
+3. Lavalink adapter (initial client integration added) and playback lifecycle
 4. Queue and session management
 5. Playlists and user preferences
 6. Distinctive VELORA listening features
