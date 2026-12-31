@@ -13,4 +13,5 @@ export interface GuildQueue {
   textChannelId: string;
   voiceChannelId: string;
   isAdvancing: boolean;
+  loopMode: "off" | "track" | "queue";
 }
