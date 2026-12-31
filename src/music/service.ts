@@ -115,6 +115,42 @@ export class MusicService {
     return queue.tracks.length;
   }
 
+  async setVolume(guildId: string, volume: number): Promise<void> {
+    const player = this.getPlayer(guildId);
+    if (!player) throw new Error("Nothing is playing right now.");
+    if (!Number.isInteger(volume) || volume < 1 || volume > 100) {
+      throw new Error("Volume must be between 1 and 100.");
+    }
+    await player.setGlobalVolume(volume);
+  }
+
+  async seek(guildId: string, positionSeconds: number): Promise<void> {
+    const player = this.getPlayer(guildId);
+    const queue = getQueue(guildId);
+    if (!player || !queue?.current) throw new Error("Nothing is playing right now.");
+    if (!Number.isInteger(positionSeconds) || positionSeconds < 0) {
+      throw new Error("Seek position must be a positive number of seconds.");
+    }
+    const positionMs = positionSeconds * 1000;
+    if (queue.current.durationMs > 0 && positionMs >= queue.current.durationMs) {
+      throw new Error("Seek position must be before the end of the track.");
+    }
+    await player.seekTo(positionMs);
+  }
+
+  getNowPlaying(guildId: string) {
+    const player = this.getPlayer(guildId);
+    const queue = getQueue(guildId);
+    if (!player || !queue?.current) throw new Error("Nothing is playing right now.");
+    return {
+      track: queue.current,
+      positionMs: player.position,
+      volume: player.volume,
+      paused: player.paused,
+      upcoming: queue.tracks.length
+    };
+  }
+
   async setPaused(guildId: string, paused: boolean): Promise<void> {
     const player = this.getPlayer(guildId);
     if (!player) throw new Error("Nothing is playing right now.");
