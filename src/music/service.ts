@@ -1,5 +1,5 @@
 import type { Client, GuildMember } from "discord.js";
-import type { Shoukaku, Player } from "shoukaku";
+import type { Shoukaku, Player, FilterOptions } from "shoukaku";
 import { attachPlayerEvents, createQueue, enqueue, getQueue, playNext } from "./queue.js";
 import type { QueuedTrack } from "./types.js";
 import { logger } from "../utils/logger.js";
@@ -78,6 +78,41 @@ export class MusicService {
     if (queue) { queue.tracks.length = 0; queue.current = null; }
     await this.shoukaku.leaveVoiceChannel(guildId);
     logger.info({ guildId }, "Music session stopped");
+  }
+
+  async setFilter(guildId: string, preset: "bassboost" | "nightcore" | "clear"): Promise<void> {
+    const player = this.getPlayer(guildId);
+    if (!player) throw new Error("Nothing is playing right now.");
+    if (preset === "clear") {
+      await player.clearFilters();
+      return;
+    }
+    if (preset === "nightcore") {
+      const filters: FilterOptions = { timescale: { speed: 1.12, pitch: 1.12, rate: 1 } };
+      await player.setFilters(filters);
+      return;
+    }
+    const equalizer = Array.from({ length: 15 }, (_, band) => ({
+      band,
+      gain: band <= 3 ? 0.22 : band <= 5 ? 0.12 : 0
+    }));
+    await player.setFilters({ equalizer });
+  }
+
+  setLoop(guildId: string, mode: "off" | "track" | "queue"): void {
+    const queue = getQueue(guildId);
+    if (!queue) throw new Error("There is no active music queue.");
+    queue.loopMode = mode;
+  }
+
+  shuffle(guildId: string): number {
+    const queue = getQueue(guildId);
+    if (!queue || queue.tracks.length < 2) throw new Error("Add at least two upcoming tracks before shuffling.");
+    for (let index = queue.tracks.length - 1; index > 0; index -= 1) {
+      const target = Math.floor(Math.random() * (index + 1));
+      [queue.tracks[index], queue.tracks[target]] = [queue.tracks[target]!, queue.tracks[index]!];
+    }
+    return queue.tracks.length;
   }
 
   async setPaused(guildId: string, paused: boolean): Promise<void> {
