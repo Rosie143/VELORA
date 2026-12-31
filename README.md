@@ -1,0 +1,70 @@
+# VELORA
+
+**The Art of Listening.**
+
+VELORA is an independent, premium Discord music bot project built around a clean, modern experience. Its product principles are simple: excellent audio, thoughtful features, reliability, and no advertisements or promotions.
+
+## Current status
+
+This repository contains the initial TypeScript and Discord.js foundation. Music playback, Lavalink connectivity, commands, and persistent storage are not implemented yet.
+
+## Requirements
+
+- Node.js 22 or newer
+- npm
+- A Discord application and bot token
+
+## Getting started
+
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Copy the environment template:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Set `DISCORD_TOKEN` and `DISCORD_CLIENT_ID` in `.env`. Never commit real credentials.
+
+4. Start the development process:
+
+   ```bash
+   npm run dev
+   ```
+
+## Scripts
+
+- `npm run dev`: run in watch mode
+- `npm run typecheck`: check TypeScript types
+- `npm run build`: compile to `dist/`
+- `npm start`: run the compiled bot
+- `npm run lint`: run ESLint
+- `npm run format:check`: verify formatting
+- `npm test`: run tests
+
+## Engineering principles
+
+- Keep secrets out of source control.
+- Validate configuration at startup.
+- Prefer small, testable modules.
+- Treat voice and audio failures as recoverable where possible.
+- Add dependencies only when they solve a clear problem.
+- Keep the product free of ads and promotional messages.
+
+## Roadmap
+
+1. Foundation and CI
+2. Discord command and event architecture
+3. Lavalink adapter and playback lifecycle
+4. Queue and session management
+5. Playlists and user preferences
+6. Distinctive VELORA listening features
+7. Observability, hardening, and deployment
+
+## License
+
+All rights reserved. No license to reuse or redistribute is granted by this repository.
