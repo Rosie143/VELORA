@@ -9,7 +9,7 @@ export const queueCommand: VeloraCommand = {
     if (!queue || (!queue.current && queue.tracks.length === 0)) { await interaction.reply({ content: "The queue is empty.", ephemeral: true }); return; }
     const upcoming = queue.tracks.slice(0, 10).map((track, index) => `${index + 1}. **${track.title}**`).join("\n");
     const current = queue.current ? `**Now playing:** ${queue.current.title}` : "**Now playing:** Nothing";
-    const loopLabels = { off: "Off", track: "Track", queue: "Queue" };
+    const loopLabels: Record<"off" | "track" | "queue", string> = { off: "Off", track: "Track", queue: "Queue" };
     await interaction.reply(`${current}\n**Loop:** ${loopLabels[queue.loopMode]}\n\n**Up next:**\n${upcoming || "No upcoming tracks."}${queue.tracks.length > 10 ? `\n…and ${queue.tracks.length - 10} more.` : ""}`);
   }
 };
