@@ -15,6 +15,7 @@ import { nowPlayingCommand } from "./nowplaying.js";
 import { removeCommand } from "./remove.js";
 import { moveCommand } from "./move.js";
 import { clearQueueCommand } from "./clearqueue.js";
+import { autoplayCommand } from "./autoplay.js";
 
 export const commands: VeloraCommand[] = [
   pingCommand,
@@ -32,6 +33,7 @@ export const commands: VeloraCommand[] = [
   nowPlayingCommand,
   removeCommand,
   moveCommand,
-  clearQueueCommand
+  clearQueueCommand,
+  autoplayCommand
 ];
 export const commandMap = new Map(commands.map((command) => [command.data.name, command]));
