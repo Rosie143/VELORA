@@ -25,7 +25,7 @@ export const queueCommand: VeloraCommand = {
       queue: "Queue"
     };
     await interaction.reply(
-      `${current}\n**Loop:** ${loopLabels[queue.loopMode]}\n\n**Up next:**\n${upcoming || "No upcoming tracks."}${queue.tracks.length > 10 ? `\n…and ${queue.tracks.length - 10} more.` : ""}`
+      `${current}\n**Loop:** ${loopLabels[queue.loopMode]} · **Autoplay:** ${queue.autoplay ? "On" : "Off"}\n\n**Up next:**\n${upcoming || "No upcoming tracks."}${queue.tracks.length > 10 ? `\n…and ${queue.tracks.length - 10} more.` : ""}`
     );
   }
 };
