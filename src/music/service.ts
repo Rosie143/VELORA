@@ -121,6 +121,13 @@ export class MusicService {
     await player.setFilters({ equalizer });
   }
 
+  setAutoplay(guildId: string, enabled: boolean): void {
+    const queue = getQueue(guildId);
+    if (!queue) throw new Error("There is no active music queue.");
+    queue.autoplay = enabled;
+    queue.autoplayCount = 0;
+  }
+
   setLoop(guildId: string, mode: "off" | "track" | "queue"): void {
     const queue = getQueue(guildId);
     if (!queue) throw new Error("There is no active music queue.");
