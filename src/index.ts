@@ -2,12 +2,15 @@ import { Client, Events, GatewayIntentBits } from "discord.js";
 import { env } from "./config/env.js";
 import { registerInteractionHandler } from "./events/interaction-create.js";
 import { logger } from "./utils/logger.js";
+import { createLavalinkClient } from "./music/lavalink.js";
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates]
 });
 
 registerInteractionHandler(client);
+const lavalink = createLavalinkClient(client);
+void lavalink;
 
 client.once(Events.ClientReady, (readyClient) => {
   logger.info(
