@@ -28,11 +28,8 @@ export function createLavalinkClient(client: Client): Shoukaku | null {
     }
   );
 
-  lavalink.on("ready", (name, info) => {
-    logger.info(
-      { node: name, lavalinkVersion: info.version?.semver, resumed: info.resumed },
-      "Lavalink node is ready"
-    );
+  lavalink.on("ready", (name, resumed) => {
+    logger.info({ node: name, resumed }, "Lavalink node is ready");
   });
 
   lavalink.on("error", (name, error) => {
