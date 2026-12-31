@@ -20,7 +20,9 @@ export function createQueue(
     textChannelId,
     voiceChannelId,
     isAdvancing: false,
-    loopMode: "off"
+    loopMode: "off",
+    autoplay: false,
+    autoplayCount: 0
   };
   queues.set(guildId, queue);
   return queue;
@@ -45,7 +47,33 @@ export async function playNext(guildId: string, shoukaku: Shoukaku, client: Clie
   if (!queue || !player || queue.isAdvancing) return;
   queue.isAdvancing = true;
   try {
-    const next = queue.tracks.shift();
+    let next = queue.tracks.shift();
+    if (!next && queue.autoplay && queue.current && queue.autoplayCount < 3) {
+      const previous = queue.current;
+      const node = shoukaku.options.nodeResolver(shoukaku.nodes);
+      if (node) {
+        const query = `ytsearch:${previous.author} songs similar to ${previous.title}`;
+        const recommendation = await node.rest.resolve(query);
+        if (recommendation?.loadType === "search") {
+          const candidate = recommendation.data.find(
+            (track) => track.encoded !== previous.encoded &&
+              !queue.tracks.some((queued) => queued.encoded === track.encoded)
+          );
+          if (candidate) {
+            next = {
+              encoded: candidate.encoded,
+              title: candidate.info.title,
+              uri: candidate.info.uri ?? null,
+              author: candidate.info.author,
+              durationMs: candidate.info.length,
+              requesterId: "VELORA_AUTOPLAY"
+            };
+            queue.autoplayCount += 1;
+            await announce(client, queue, "✨ Autoplay found a track for you.");
+          }
+        }
+      }
+    }
     if (!next) {
       queue.current = null;
       await shoukaku.leaveVoiceChannel(guildId).catch(() => undefined);
@@ -53,6 +81,7 @@ export async function playNext(guildId: string, shoukaku: Shoukaku, client: Clie
       await announce(client, queue, "The queue has finished. Thanks for listening to VELORA. 🌹");
       return;
     }
+    if (next.requesterId !== "VELORA_AUTOPLAY") queue.autoplayCount = 0;
     queue.current = next;
     await player.playTrack({ track: { encoded: next.encoded } });
     await announce(client, queue, `▶️ Now playing **${next.title}**`);
