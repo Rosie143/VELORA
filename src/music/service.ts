@@ -138,6 +138,36 @@ export class MusicService {
     return queue.tracks.length;
   }
 
+  removeFromQueue(guildId: string, position: number): QueuedTrack {
+    const queue = getQueue(guildId);
+    if (!queue) throw new Error("There is no active music queue.");
+    if (!Number.isInteger(position) || position < 1 || position > queue.tracks.length) {
+      throw new Error(`Choose a position between 1 and ${queue.tracks.length}.`);
+    }
+    return queue.tracks.splice(position - 1, 1)[0]!;
+  }
+
+  moveInQueue(guildId: string, from: number, to: number): void {
+    const queue = getQueue(guildId);
+    if (!queue) throw new Error("There is no active music queue.");
+    const length = queue.tracks.length;
+    if (!Number.isInteger(from) || from < 1 || from > length ||
+        !Number.isInteger(to) || to < 1 || to > length) {
+      throw new Error(`Choose source and destination positions between 1 and ${length}.`);
+    }
+    const [track] = queue.tracks.splice(from - 1, 1);
+    if (!track) throw new Error("That queue position is unavailable.");
+    queue.tracks.splice(to - 1, 0, track);
+  }
+
+  clearUpcoming(guildId: string): number {
+    const queue = getQueue(guildId);
+    if (!queue) throw new Error("There is no active music queue.");
+    const removed = queue.tracks.length;
+    queue.tracks.length = 0;
+    return removed;
+  }
+
   async setVolume(guildId: string, volume: number): Promise<void> {
     const player = this.getPlayer(guildId);
     if (!player) throw new Error("Nothing is playing right now.");
