@@ -65,7 +65,7 @@ export function registerQueueEvents(shoukaku: Shoukaku, client: Client): void {
 
 export function attachPlayerEvents(player: Player, shoukaku: Shoukaku, client: Client): void {
   player.on("end", (event) => {
-    if (event.reason === "finished" || event.reason === "loadFailed") {
+    if (event.reason === "finished" || event.reason === "loadFailed" || event.reason === "stopped") {
       void playNext(player.guildId, shoukaku, client);
     }
   });
