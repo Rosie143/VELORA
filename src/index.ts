@@ -3,6 +3,7 @@ import { env } from "./config/env.js";
 import { registerInteractionHandler } from "./events/interaction-create.js";
 import { logger } from "./utils/logger.js";
 import { createLavalinkClient } from "./music/lavalink.js";
+import { configureMusicService } from "./music/runtime.js";
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates]
@@ -10,7 +11,7 @@ const client = new Client({
 
 registerInteractionHandler(client);
 const lavalink = createLavalinkClient(client);
-void lavalink;
+configureMusicService(client, lavalink);
 
 client.once(Events.ClientReady, (readyClient) => {
   logger.info(
