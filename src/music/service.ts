@@ -19,11 +19,19 @@ export class MusicService {
     if (!voiceChannel) throw new Error("Join a voice channel before using /play.");
     const { shoukaku, node } = this.requireNode();
     const result = await node.rest.resolve(query.includes(":") ? query : `ytsearch:${query}`);
-    if (!result || result.loadType === "empty" || result.loadType === "error" || !result.tracks.length) {
+    if (!result || result.loadType === "empty" || result.loadType === "error") {
       throw new Error("No playable results found. Try another search.");
     }
-    const selected = result.tracks[0];
-    if (!selected) throw new Error("No playable results found.");
+
+    const selected = result.loadType === "track"
+      ? result.data
+      : result.loadType === "playlist"
+        ? result.data.tracks[0]
+        : result.loadType === "search"
+          ? result.data[0]
+          : undefined;
+
+    if (!selected) throw new Error("No playable results found. Try another search.");
     const track: QueuedTrack = {
       encoded: selected.encoded,
       title: selected.info.title,
