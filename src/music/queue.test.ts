@@ -69,7 +69,11 @@ describe("music service queue controls", () => {
 
     service.moveInQueue(guildId, 3, 1);
 
-    expect(queue.tracks.map(({ title }) => title)).toEqual(["Third", "First", "Second"]);
+    expect(queue.tracks.map(({ title }) => title)).toEqual([
+      "Third",
+      "First",
+      "Second"
+    ]);
   });
 
   it("clears only upcoming tracks and preserves the current track", () => {
