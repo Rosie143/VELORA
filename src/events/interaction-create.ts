@@ -5,6 +5,14 @@ import { getMusicService } from "../music/runtime.js";
 import { logger } from "../utils/logger.js";
 
 async function handleMusicButton(interaction: ButtonInteraction): Promise<void> {
+  if (!interaction.inGuild() || !interaction.guildId) {
+    await interaction.reply({
+      content: "Music controls can only be used inside a server.",
+      flags: MessageFlags.Ephemeral
+    });
+    return;
+  }
+
   const [, action, guildId] = interaction.customId.split(":");
   if (!guildId || !interaction.guild || interaction.guildId !== guildId) {
     await interaction.reply({
@@ -14,7 +22,18 @@ async function handleMusicButton(interaction: ButtonInteraction): Promise<void> 
     return;
   }
 
-  const member = await interaction.guild.members.fetch(interaction.user.id);
+  let member;
+  try {
+    member = await interaction.guild.members.fetch(interaction.user.id);
+  } catch (error) {
+    logger.warn({ err: error, guildId, userId: interaction.user.id }, "Unable to fetch music-control member");
+    await interaction.reply({
+      content: "I couldn't verify your voice-channel membership. Please try again.",
+      flags: MessageFlags.Ephemeral
+    });
+    return;
+  }
+
   const queue = getMusicService().getQueue(guildId);
   if (!queue) {
     await interaction.reply({
