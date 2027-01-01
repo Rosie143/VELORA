@@ -54,9 +54,7 @@ describe("music service queue controls", () => {
 
     expect(service.removeFromQueue(guildId, 2).title).toBe("Second");
     expect(queue.tracks.map(({ title }) => title)).toEqual(["First"]);
-    expect(() => service.removeFromQueue(guildId, 0)).toThrow(
-      "Choose a position between 1 and 1."
-    );
+    expect(() => service.removeFromQueue(guildId, 0)).toThrow("Choose a position between 1 and 1.");
   });
 
   it("moves an upcoming track to the requested position", () => {
@@ -69,11 +67,7 @@ describe("music service queue controls", () => {
 
     service.moveInQueue(guildId, 3, 1);
 
-    expect(queue.tracks.map(({ title }) => title)).toEqual([
-      "Third",
-      "First",
-      "Second"
-    ]);
+    expect(queue.tracks.map(({ title }) => title)).toEqual(["Third", "First", "Second"]);
   });
 
   it("clears only upcoming tracks and preserves the current track", () => {
