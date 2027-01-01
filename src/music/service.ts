@@ -158,8 +158,14 @@ export class MusicService {
     const queue = getQueue(guildId);
     if (!queue) throw new Error("There is no active music queue.");
     const length = queue.tracks.length;
-    if (!Number.isInteger(from) || from < 1 || from > length ||
-        !Number.isInteger(to) || to < 1 || to > length) {
+    if (
+      !Number.isInteger(from) ||
+      from < 1 ||
+      from > length ||
+      !Number.isInteger(to) ||
+      to < 1 ||
+      to > length
+    ) {
       throw new Error(`Choose source and destination positions between 1 and ${length}.`);
     }
     const [track] = queue.tracks.splice(from - 1, 1);
