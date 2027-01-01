@@ -11,7 +11,7 @@ try {
     await rest.put(Routes.applicationGuildCommands(env.DISCORD_CLIENT_ID, env.DISCORD_GUILD_ID), {
       body
     });
-    logger.info({ count: body.length, guildId: env.DISCORD_GUILD_ID }, "Guild commands registered");
+    logger.info({ count: body.length }, "Guild commands registered");
   } else {
     await rest.put(Routes.applicationCommands(env.DISCORD_CLIENT_ID), { body });
     logger.info({ count: body.length }, "Global commands registered; propagation may take time");

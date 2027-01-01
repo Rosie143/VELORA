@@ -7,7 +7,11 @@ export const moveCommand: VeloraCommand = {
     .setName("move")
     .setDescription("Move an upcoming track to another queue position.")
     .addIntegerOption((option) =>
-      option.setName("from").setDescription("Current queue position").setMinValue(1).setRequired(true)
+      option
+        .setName("from")
+        .setDescription("Current queue position")
+        .setMinValue(1)
+        .setRequired(true)
     )
     .addIntegerOption((option) =>
       option.setName("to").setDescription("New queue position").setMinValue(1).setRequired(true)
