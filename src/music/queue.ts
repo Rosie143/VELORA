@@ -41,7 +41,11 @@ async function announce(client: Client, queue: GuildQueue, message: string): Pro
   }
 }
 
-export async function playNext(guildId: string, shoukaku: Shoukaku, client: Client): Promise<void> {
+export async function playNext(
+  guildId: string,
+  shoukaku: Shoukaku,
+  client: Client
+): Promise<void> {
   const queue = queues.get(guildId);
   const player = shoukaku.players.get(guildId);
   if (!queue || !player || queue.isAdvancing) return;
@@ -56,7 +60,8 @@ export async function playNext(guildId: string, shoukaku: Shoukaku, client: Clie
         const recommendation = await node.rest.resolve(query);
         if (recommendation?.loadType === "search") {
           const candidate = recommendation.data.find(
-            (track) => track.encoded !== previous.encoded &&
+            (track) =>
+              track.encoded !== previous.encoded &&
               !queue.tracks.some((queued) => queued.encoded === track.encoded)
           );
           if (candidate) {
@@ -78,7 +83,11 @@ export async function playNext(guildId: string, shoukaku: Shoukaku, client: Clie
       queue.current = null;
       await shoukaku.leaveVoiceChannel(guildId).catch(() => undefined);
       queues.delete(guildId);
-      await announce(client, queue, "The queue has finished. Thanks for listening to VELORA. 🌹");
+      await announce(
+        client,
+        queue,
+        "The queue has finished. Thanks for listening to VELORA. 🌹"
+      );
       return;
     }
     if (next.requesterId !== "VELORA_AUTOPLAY") queue.autoplayCount = 0;
