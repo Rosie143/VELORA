@@ -48,10 +48,7 @@ export function createLavalinkClient(client: Client): Shoukaku | null {
     logger.debug({ node: name, message }, "Lavalink debug");
   });
 
-  logger.info(
-    { host: env.LAVALINK_HOST, port: env.LAVALINK_PORT, secure: env.LAVALINK_SECURE },
-    "Lavalink client initialized"
-  );
+  logger.info("Lavalink client initialized");
 
   return lavalink;
 }
