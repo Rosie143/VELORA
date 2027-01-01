@@ -5,6 +5,8 @@ import type { QueuedTrack } from "./types.js";
 import { logger } from "../utils/logger.js";
 
 export class MusicService {
+  private readonly playLocks = new Map<string, Promise<void>>();
+
   constructor(
     private readonly client: Client,
     private readonly shoukaku: Shoukaku | null
@@ -15,6 +17,22 @@ export class MusicService {
     const node = this.shoukaku.options.nodeResolver(this.shoukaku.nodes);
     if (!node) throw new Error("No Lavalink node is currently available.");
     return { shoukaku: this.shoukaku, node };
+  }
+
+  private async withPlayLock<T>(guildId: string, operation: () => Promise<T>): Promise<T> {
+    const previous = this.playLocks.get(guildId) ?? Promise.resolve();
+    let release!: () => void;
+    const current = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    this.playLocks.set(guildId, current);
+    await previous;
+    try {
+      return await operation();
+    } finally {
+      release();
+      if (this.playLocks.get(guildId) === current) this.playLocks.delete(guildId);
+    }
   }
 
   async play(
@@ -48,31 +66,44 @@ export class MusicService {
       durationMs: selected.info.length,
       requesterId: member.id
     };
-    const existing = getQueue(member.guild.id);
-    const player = shoukaku.players.get(member.guild.id);
-    if (existing && player) {
-      if (existing.voiceChannelId !== voiceChannel.id)
-        throw new Error("I'm already playing in another voice channel in this server.");
-      enqueue(existing, track);
-      const queued = existing.current !== null;
-      if (!existing.current) await playNext(member.guild.id, shoukaku, this.client);
-      return { title: track.title, queued };
-    }
-    const connected = await shoukaku.joinVoiceChannel({
-      guildId: member.guild.id,
-      channelId: voiceChannel.id,
-      shardId: member.guild.shardId,
-      deaf: true
+
+    return this.withPlayLock(member.guild.id, async () => {
+      const existing = getQueue(member.guild.id);
+      const player = shoukaku.players.get(member.guild.id);
+      if (existing && player) {
+        if (existing.voiceChannelId !== voiceChannel.id) {
+          throw new Error("I'm already playing in another voice channel in this server.");
+        }
+        enqueue(existing, track);
+        const queued = existing.current !== null;
+        if (!existing.current) {
+          await playNext(member.guild.id, shoukaku, this.client);
+          if (getQueue(member.guild.id)?.current?.encoded !== track.encoded) {
+            throw new Error("VELORA couldn't start that track. Please try another one.");
+          }
+        }
+        return { title: track.title, queued };
+      }
+
+      const connected = await shoukaku.joinVoiceChannel({
+        guildId: member.guild.id,
+        channelId: voiceChannel.id,
+        shardId: member.guild.shardId,
+        deaf: true
+      });
+      attachPlayerEvents(connected, shoukaku, this.client);
+      const queue = createQueue(member.guild.id, textChannelId, voiceChannel.id);
+      enqueue(queue, track);
+      await playNext(member.guild.id, shoukaku, this.client);
+      if (getQueue(member.guild.id)?.current?.encoded !== track.encoded) {
+        throw new Error("VELORA couldn't start that track. Please try another one.");
+      }
+      logger.info(
+        { guildId: member.guild.id, voiceChannelId: voiceChannel.id },
+        "Music session started"
+      );
+      return { title: track.title, queued: false };
     });
-    attachPlayerEvents(connected, shoukaku, this.client);
-    const queue = createQueue(member.guild.id, textChannelId, voiceChannel.id);
-    enqueue(queue, track);
-    await playNext(member.guild.id, shoukaku, this.client);
-    logger.info(
-      { guildId: member.guild.id, voiceChannelId: voiceChannel.id },
-      "Music session started"
-    );
-    return { title: track.title, queued: false };
   }
 
   getPlayer(guildId: string): Player | undefined {
