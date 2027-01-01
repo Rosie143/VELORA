@@ -89,6 +89,7 @@ export async function playNext(guildId: string, shoukaku: Shoukaku, client: Clie
   } catch (error) {
     logger.error({ err: error, guildId }, "Unable to start next queued track");
     await announce(client, queue, "A track could not be started. Skipping to the next one.");
+    queue.current = null;
     queue.isAdvancing = false;
     await playNext(guildId, shoukaku, client);
     return;
