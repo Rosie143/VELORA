@@ -26,7 +26,10 @@ async function handleMusicButton(interaction: ButtonInteraction): Promise<void> 
   try {
     member = await interaction.guild.members.fetch(interaction.user.id);
   } catch (error) {
-    logger.warn({ err: error, guildId, userId: interaction.user.id }, "Unable to fetch music-control member");
+    logger.warn(
+      { err: error, guildId, userId: interaction.user.id },
+      "Unable to fetch music-control member"
+    );
     await interaction.reply({
       content: "I couldn't verify your voice-channel membership. Please try again.",
       flags: MessageFlags.Ephemeral
