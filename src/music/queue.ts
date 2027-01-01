@@ -106,6 +106,15 @@ export function registerQueueEvents(shoukaku: Shoukaku, client: Client): void {
 }
 
 export function attachPlayerEvents(player: Player, shoukaku: Shoukaku, client: Client): void {
+  player.on("resumed", () => {
+    logger.info({ guildId: player.guildId }, "Lavalink player session resumed");
+  });
+  player.on("closed", (event) => {
+    logger.warn(
+      { guildId: player.guildId, code: event.code, reason: event.reason },
+      "Lavalink player connection closed"
+    );
+  });
   player.on("end", (event) => {
     if (event.reason === "finished") {
       const queue = queues.get(player.guildId);
